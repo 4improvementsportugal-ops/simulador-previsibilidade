@@ -16,14 +16,14 @@
 window.ORIGEM_ANUNCIO = (function(){
   var CHAVES = ['ad_id','adset_id','campaign_id','utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
   var guardado = {}, novo = {}, veio = false, r = {};
-  try { guardado = JSON.parse(sessionStorage.getItem('origem_anuncio') || '{}') || {}; } catch(e){}
+  try { guardado = JSON.parse(sessionStorage.getItem('origem_anuncio:simulador-previsibilidade') || '{}') || {}; } catch(e){}
   try {
     var q = new URLSearchParams(window.location.search);
     CHAVES.forEach(function(k){ var v = (q.get(k) || '').trim().slice(0,200); if (v && v.indexOf('{{') < 0){ novo[k] = v; veio = true; } });
   } catch(e){}
-  if (veio){ guardado = novo; try { sessionStorage.setItem('origem_anuncio', JSON.stringify(novo)); } catch(e){} }
+  if (veio){ guardado = novo; try { sessionStorage.setItem('origem_anuncio:simulador-previsibilidade', JSON.stringify(novo)); } catch(e){} }
   CHAVES.forEach(function(k){ r[k] = String(guardado[k] || ''); });
-  if (!r.ad_id && /^\d{15,20}$/.test(r.utm_content)) r.ad_id = r.utm_content;
+  if (!r.ad_id && /^\d{13,20}$/.test(r.utm_content)) r.ad_id = r.utm_content;
   return r;
 })();
 </script>
