@@ -11,6 +11,23 @@
 
 <!-- Meta Pixel Code -->
 <script>
+/* Origem do anúncio (Meta): lê ad_id, adset_id, campaign_id e utm_* do endereço e guarda-os durante a visita,
+   para seguirem no webhook. Parâmetros de URL no anúncio: ad_id={{ad.id}}&adset_id={{adset.id}}&campaign_id={{campaign.id}} */
+window.ORIGEM_ANUNCIO = (function(){
+  var CHAVES = ['ad_id','adset_id','campaign_id','utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+  var guardado = {}, novo = {}, veio = false, r = {};
+  try { guardado = JSON.parse(sessionStorage.getItem('origem_anuncio') || '{}') || {}; } catch(e){}
+  try {
+    var q = new URLSearchParams(window.location.search);
+    CHAVES.forEach(function(k){ var v = (q.get(k) || '').trim().slice(0,200); if (v && v.indexOf('{{') < 0){ novo[k] = v; veio = true; } });
+  } catch(e){}
+  if (veio){ guardado = novo; try { sessionStorage.setItem('origem_anuncio', JSON.stringify(novo)); } catch(e){} }
+  CHAVES.forEach(function(k){ r[k] = String(guardado[k] || ''); });
+  if (!r.ad_id && /^\d{15,20}$/.test(r.utm_content)) r.ad_id = r.utm_content;
+  return r;
+})();
+</script>
+<script>
 !function(f,b,e,v,n,t,s)
 {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -1042,6 +1059,7 @@ function submitForm(){
     timestamp: new Date().toISOString(),
     origem: '4 Improvements — Simulador Previsibilidade Imobiliária',
     pagina_url: window.location.href,
+    ad_id: ORIGEM_ANUNCIO.ad_id, adset_id: ORIGEM_ANUNCIO.adset_id, campaign_id: ORIGEM_ANUNCIO.campaign_id, utm_source: ORIGEM_ANUNCIO.utm_source, utm_medium: ORIGEM_ANUNCIO.utm_medium, utm_campaign: ORIGEM_ANUNCIO.utm_campaign, utm_content: ORIGEM_ANUNCIO.utm_content, utm_term: ORIGEM_ANUNCIO.utm_term,
     nome: formData.nome,
     empresa: formData.empresa,
     email: formData.email,
