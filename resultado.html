@@ -1037,6 +1037,8 @@ if ($('#confirm-session-btn')) $('#confirm-session-btn').addEventListener('click
       sessao_hora: selectedSlot,
       event_type: 'session_booked'
     });
+    // Anúncio de origem, guardado pelo index.html nesta visita.
+    try { Object.assign(payload, JSON.parse(sessionStorage.getItem('origem_anuncio:simulador-previsibilidade') || '{}')); } catch(e){}
 
     // 1) Atualiza sessionStorage para a página de obrigado ler
     try {
